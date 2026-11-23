@@ -1,0 +1,60 @@
+{
+  "name": "@socialdesk-ai/mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for SocialDesk: schedule and publish social media posts, read analytics, and answer comments and DMs from Claude, ChatGPT, Cursor or any MCP client.",
+  "type": "module",
+  "bin": {
+    "socialdesk-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "tools.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build",
+    "start": "node dist/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "socialdesk",
+    "social-media",
+    "social-media-management",
+    "social-media-scheduler",
+    "instagram",
+    "facebook",
+    "tiktok",
+    "linkedin",
+    "threads",
+    "claude",
+    "chatgpt"
+  ],
+  "homepage": "https://socialdesk.ai/developers/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socialdesk-ai/mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/socialdesk-ai/mcp-server/issues"
+  },
+  "author": "SocialDesk (https://socialdesk.ai)",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

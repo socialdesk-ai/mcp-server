@@ -1,0 +1,940 @@
+[
+  {
+    "name": "list_posts",
+    "title": "List posts",
+    "description": "List the user's posts in SocialDesk: scheduled (queued, not live yet), published or failed. Filter by spaceId and status. Set includeImported to also see posts the accounts published outside SocialDesk in the last 30 days (read-only, negative ids). Stories are left out unless includeStories is true.",
+    "annotations": {
+      "title": "List posts",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "spaceId": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "scheduled",
+            "published",
+            "failed"
+          ]
+        },
+        "includeStories": {
+          "type": "boolean",
+          "default": false,
+          "description": "Stories (`extra.contentType = \"story\"`) are left out by default. Pass `true` to include them — e.g. for a calendar view."
+        },
+        "includeImported": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also return the posts an account already had on the platform (last 30 days, imported at connect) as read-only published rows with a negative `id` and `extra.source = \"imported\"`. Requires `spaceId`; ignored for `status=scheduled|failed`."
+        }
+      }
+    },
+    "method": "get",
+    "path": "/v1/posts",
+    "params": [
+      {
+        "name": "spaceId",
+        "in": "query"
+      },
+      {
+        "name": "status",
+        "in": "query"
+      },
+      {
+        "name": "includeStories",
+        "in": "query"
+      },
+      {
+        "name": "includeImported",
+        "in": "query"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "get_a_post",
+    "title": "Get a post",
+    "description": "Get one post by id: caption, media, target account, status, scheduled or published time, and the error message if publishing failed.",
+    "annotations": {
+      "title": "Get a post",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "method": "get",
+    "path": "/v1/posts/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "update_a_post",
+    "title": "Update a post",
+    "description": "Edit a scheduled post before it goes out: caption, medias, scheduledDate (ISO 8601; a new date reschedules it) or firstComment. Only the fields you pass change. Editing a post that is already published only updates SocialDesk's copy, not the live post.",
+    "annotations": {
+      "title": "Update a post",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "medias": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "video",
+                  "document"
+                ]
+              },
+              "url": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "mimeType": {
+                "type": "string"
+              },
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              },
+              "duration": {
+                "type": "number"
+              },
+              "thumbnailUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ]
+          }
+        },
+        "scheduledDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "firstComment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "method": "patch",
+    "path": "/v1/posts/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path"
+      }
+    ],
+    "bodyKind": "json"
+  },
+  {
+    "name": "delete_a_post",
+    "title": "Delete a post",
+    "description": "Delete a post from SocialDesk. Deleting a scheduled post cancels it, so it is never published. Deleting a published post only removes it from SocialDesk; it stays live on the social network. This can't be undone, so confirm with the user first.",
+    "annotations": {
+      "title": "Delete a post",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "method": "delete",
+    "path": "/v1/posts/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "get_post_insights",
+    "title": "Get post insights",
+    "description": "Get live engagement metrics for a published post (such as likes, comments, shares and views, depending on the platform). If the account needs reconnecting or the post was deleted on the platform, the response says so instead.",
+    "annotations": {
+      "title": "Get post insights",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "method": "get",
+    "path": "/v1/posts/{id}/insights",
+    "params": [
+      {
+        "name": "id",
+        "in": "path"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "list_drafts",
+    "title": "List drafts",
+    "description": "List the user's drafts: posts saved in SocialDesk without being published or scheduled, most recently edited first.",
+    "annotations": {
+      "title": "List drafts",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "method": "get",
+    "path": "/v1/drafts",
+    "params": [],
+    "bodyKind": "none"
+  },
+  {
+    "name": "create_a_draft",
+    "title": "Create a draft",
+    "description": "Save a post as a draft in a space, so the user can review and finish it later in SocialDesk. Nothing is posted or scheduled. selectedAccountIds are the accounts it is meant for (ids from list_connected_social_accounts_in_a_space); mediaUrls must be public HTTPS links.",
+    "annotations": {
+      "title": "Create a draft",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "spaceId": {
+          "type": "number"
+        },
+        "caption": {
+          "default": "",
+          "type": "string"
+        },
+        "mediaUrls": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selectedAccountIds": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "spaceId"
+      ]
+    },
+    "method": "post",
+    "path": "/v1/drafts",
+    "params": [],
+    "bodyKind": "json"
+  },
+  {
+    "name": "update_a_draft",
+    "title": "Update a draft",
+    "description": "Change a draft's caption, media or target accounts. Only the fields you pass change; mediaUrls and selectedAccountIds replace the current lists. Nothing is posted.",
+    "annotations": {
+      "title": "Update a draft",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "mediaUrls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selectedAccountIds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "method": "patch",
+    "path": "/v1/drafts/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path"
+      }
+    ],
+    "bodyKind": "json"
+  },
+  {
+    "name": "delete_a_draft",
+    "title": "Delete a draft",
+    "description": "Delete a draft. It can't be recovered, so confirm with the user first.",
+    "annotations": {
+      "title": "Delete a draft",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "method": "delete",
+    "path": "/v1/drafts/{id}",
+    "params": [
+      {
+        "name": "id",
+        "in": "path"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "list_spaces",
+    "title": "List spaces",
+    "description": "List the user's SocialDesk spaces. A space is a workspace that groups one brand's social accounts. Call this first: most other tools need a spaceId from here.",
+    "annotations": {
+      "title": "List spaces",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "method": "get",
+    "path": "/v1/spaces",
+    "params": [],
+    "bodyKind": "none"
+  },
+  {
+    "name": "list_connected_social_accounts_in_a_space",
+    "title": "List connected social accounts in a space",
+    "description": "List the social accounts (e.g. Instagram, Facebook, LinkedIn, X, TikTok) connected to a space, with their platform and username. Use an account's id as socialAccountId when publishing, and as accountId for analytics and direct messages.",
+    "annotations": {
+      "title": "List connected social accounts in a space",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "spaceId": {
+          "type": "integer",
+          "description": "ID of the space whose accounts to list"
+        }
+      },
+      "required": [
+        "spaceId"
+      ]
+    },
+    "method": "get",
+    "path": "/v1/social-accounts",
+    "params": [
+      {
+        "name": "spaceId",
+        "in": "query"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "publish_a_post_to_one_or_more_connected_accounts",
+    "title": "Publish a post to one or more connected accounts",
+    "description": "Publish a post now, or schedule it, on one or more connected accounts. Each entry in targets is one account (socialAccountId from list_connected_social_accounts_in_a_space). text and mediaUrls apply to every target unless that target's overrides set its own. Omit scheduledFor to publish immediately; set it (ISO 8601 with a time zone offset) to schedule. mediaUrls must be public HTTPS links to images or videos; some platforms, such as Instagram and TikTok, require media. Publishing is public and can't be undone: show the user the final text, media, accounts and time, and get their confirmation before calling. The response has one result per target, so report any that failed.",
+    "annotations": {
+      "title": "Publish a post to one or more connected accounts",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Default caption / body for all targets"
+        },
+        "mediaUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": "Default media URLs (use `POST /v1/media` to upload first)"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "document",
+            "photo"
+          ]
+        },
+        "firstComment": {
+          "type": "string",
+          "description": "Posted as the first comment after publish"
+        },
+        "scheduledFor": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Omit to publish immediately. With this set, the post is queued and the publish cron handles it."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "description": "Stable key for safe retries — also stored as `groupId` on the resulting post rows"
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "socialAccountId"
+            ],
+            "properties": {
+              "socialAccountId": {
+                "type": "integer",
+                "description": "ID from `GET /v1/social-accounts?spaceId=...`"
+              },
+              "overrides": {
+                "type": "object",
+                "description": "Per-target overrides — any field here wins over the top-level value for this target only. Useful for platform-specific tweaks (shorter X caption, TikTok privacy, IG video cover, etc.).",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "mediaUrls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video",
+                      "document",
+                      "photo"
+                    ]
+                  },
+                  "firstComment": {
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "PUBLIC",
+                      "CONNECTIONS"
+                    ]
+                  },
+                  "videoType": {
+                    "type": "string",
+                    "enum": [
+                      "REELS",
+                      "STORIES"
+                    ]
+                  },
+                  "videoCoverTimestamp": {
+                    "type": "integer"
+                  },
+                  "photoCoverIndex": {
+                    "type": "integer"
+                  },
+                  "videoUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "photoUrls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "privacyLevel": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "autoAddMusic": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "categoryId": {
+                    "type": "string"
+                  },
+                  "privacyStatus": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "unlisted",
+                      "private"
+                    ]
+                  },
+                  "madeForKids": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "targets"
+      ]
+    },
+    "method": "post",
+    "path": "/v1/publish",
+    "params": [],
+    "bodyKind": "json"
+  },
+  {
+    "name": "generate_a_post_caption",
+    "title": "Generate a post caption",
+    "description": "Write a social media caption from a short brief, optionally with a matching AI image returned as a public URL that can be used in mediaUrls. generateImage defaults to true; pass false when the user only wants text. If the image fails, the caption is still returned. Nothing is posted.",
+    "annotations": {
+      "title": "Generate a post caption",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string"
+        },
+        "generateImage": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "prompt"
+      ]
+    },
+    "method": "post",
+    "path": "/ai/generate-post",
+    "params": [],
+    "bodyKind": "json"
+  },
+  {
+    "name": "generate_hashtags_for_some_text",
+    "title": "Generate hashtags for some text",
+    "description": "Suggest relevant hashtags for a caption or topic. Nothing is posted.",
+    "annotations": {
+      "title": "Generate hashtags for some text",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "method": "post",
+    "path": "/ai/generate-hashtags",
+    "params": [],
+    "bodyKind": "json"
+  },
+  {
+    "name": "dashboard_overview_for_a_space",
+    "title": "Dashboard overview for a space",
+    "description": "Summarise a space's performance and activity: audience and engagement KPIs, the upcoming queue, failed posts and per-account stats. Optionally filter by platform; timeRange is week (default), month or all.",
+    "annotations": {
+      "title": "Dashboard overview for a space",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "spaceId": {
+          "type": "integer"
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "instagram",
+            "facebook",
+            "tiktok",
+            "linkedin",
+            "x"
+          ]
+        },
+        "timeRange": {
+          "type": "string",
+          "enum": [
+            "week",
+            "month",
+            "all"
+          ],
+          "default": "all"
+        }
+      },
+      "required": [
+        "spaceId"
+      ]
+    },
+    "method": "get",
+    "path": "/dashboard",
+    "params": [
+      {
+        "name": "spaceId",
+        "in": "query"
+      },
+      {
+        "name": "platform",
+        "in": "query"
+      },
+      {
+        "name": "timeRange",
+        "in": "query"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "per_account_analytics_insights",
+    "title": "Per-account analytics insights",
+    "description": "Detailed analytics for one connected account (accountId from list_connected_social_accounts_in_a_space): profile metrics and recent posts' performance, using the platform's own metric names.",
+    "annotations": {
+      "title": "Per-account analytics insights",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "accountId"
+      ]
+    },
+    "method": "get",
+    "path": "/analytics",
+    "params": [
+      {
+        "name": "accountId",
+        "in": "query"
+      },
+      {
+        "name": "limit",
+        "in": "query"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "list_dm_conversations_across_all_accounts_in_a_space",
+    "title": "List DM conversations across all accounts in a space",
+    "description": "List direct-message conversations (Instagram, Facebook, WhatsApp) across every account in a space, newest first. Each conversation has an id (the conversationId), an accountId and a participant whose id is the recipientId for replies.",
+    "annotations": {
+      "title": "List DM conversations across all accounts in a space",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "spaceId": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "spaceId"
+      ]
+    },
+    "method": "get",
+    "path": "/inbox/conversations",
+    "params": [
+      {
+        "name": "spaceId",
+        "in": "query"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "get_messages_in_a_conversation",
+    "title": "Get messages in a conversation",
+    "description": "Read the messages in one direct-message conversation. Pass the conversationId and accountId from list_dm_conversations_across_all_accounts_in_a_space.",
+    "annotations": {
+      "title": "Get messages in a conversation",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string"
+        },
+        "accountId": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "conversationId",
+        "accountId"
+      ]
+    },
+    "method": "get",
+    "path": "/inbox/messages/{conversationId}",
+    "params": [
+      {
+        "name": "conversationId",
+        "in": "path"
+      },
+      {
+        "name": "accountId",
+        "in": "query"
+      },
+      {
+        "name": "isGroup",
+        "in": "query"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "send_a_direct_message",
+    "title": "Send a direct message",
+    "description": "Reply in an existing direct-message conversation as the connected account. Pass conversationId, accountId and recipientId (the conversation's participant id). Platforms only accept replies within their messaging window (on Instagram and Facebook, 24 hours after the person's last message), and Instagram group threads can't be replied to. The message is delivered immediately and can't be unsent: confirm the exact text with the user first.",
+    "annotations": {
+      "title": "Send a direct message",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "recipientId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accountId": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "conversationId",
+        "message",
+        "recipientId",
+        "accountId"
+      ]
+    },
+    "method": "post",
+    "path": "/inbox/messages/{conversationId}/reply",
+    "params": [
+      {
+        "name": "conversationId",
+        "in": "path"
+      }
+    ],
+    "bodyKind": "json"
+  },
+  {
+    "name": "list_comments_on_a_published_post",
+    "title": "List comments on a published post",
+    "description": "List the comments, with their replies, on a published post (by SocialDesk post id). If the account needs reconnecting or the post was deleted on the platform, the response says so instead.",
+    "annotations": {
+      "title": "List comments on a published post",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Internal numeric post ID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "method": "get",
+    "path": "/inbox/{id}/comments",
+    "params": [
+      {
+        "name": "id",
+        "in": "path"
+      }
+    ],
+    "bodyKind": "none"
+  },
+  {
+    "name": "comment_on_a_post_or_reply_to_a_comment",
+    "title": "Comment on a post, or reply to a comment",
+    "description": "Post a comment on a published post as the connected account, or reply to an existing comment by passing its commentId (from list_comments_on_a_published_post). Comments are public immediately: confirm the exact text with the user first.",
+    "annotations": {
+      "title": "Comment on a post, or reply to a comment",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Internal numeric post ID"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "commentId": {
+          "type": "string",
+          "description": "Reply target; omit for a top-level comment"
+        }
+      },
+      "required": [
+        "id",
+        "message"
+      ]
+    },
+    "method": "post",
+    "path": "/inbox/{id}/reply",
+    "params": [
+      {
+        "name": "id",
+        "in": "path"
+      }
+    ],
+    "bodyKind": "json"
+  }
+]
